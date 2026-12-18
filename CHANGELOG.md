@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.1...v3.0.2) (2026-12-18)
+
+
+### Documentation
+
+* document GitHub token safety and recovery ([fd987e6](https://github.com/marcusburghardt/ansible-role-git/commit/fd987e60a8f81f57c8a0106c41db9b1f886c9146))
+
 ## [3.0.1](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.0...v3.0.1) (2026-11-27)
 
 
