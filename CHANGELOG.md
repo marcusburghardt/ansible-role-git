@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.0.2](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.1...v3.0.2) (2026-12-27)
+
+
+### Miscellaneous
+
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.4 ([cb71a0e](https://github.com/marcusburghardt/ansible-role-git/commit/cb71a0e638c8b83c2601c6c907986181a4493272))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.4 ([b0a9743](https://github.com/marcusburghardt/ansible-role-git/commit/b0a9743eff6246970804ec3d0d4fe6e578b14ecb))
+
+
+### Documentation
+
+* document GitHub token safety and recovery ([fd987e6](https://github.com/marcusburghardt/ansible-role-git/commit/fd987e60a8f81f57c8a0106c41db9b1f886c9146))
+
 ## [3.0.1](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.0...v3.0.1) (2026-11-27)
 
 
