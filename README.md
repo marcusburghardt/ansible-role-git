@@ -108,7 +108,8 @@ Each entry has the following fields:
 | `state` | `present` to set the value, `absent` to remove it |
 | `section` | The gitconfig section (e.g., `core`, `user`, `http`) |
 | `parameter` | The parameter name within the section |
-| `value` | The value to set |
+| `value` | The single value to set |
+| `values` | List of values to set for an option that may appear multiple times; mutually exclusive with `value` |
 
 To add custom entries, append to the list in your playbook. For example, to
 enable GPG signing:
@@ -117,6 +118,15 @@ enable GPG signing:
 git_user_config:
   - { enabled: true, state: 'present', section: 'commit', parameter: 'gpgSign', value: 'true' }
   - { enabled: true, state: 'present', section: 'user', parameter: 'signingKey', value: 'ABCDEF1234567890' }
+```
+
+Use `values` for Git options that can occur multiple times, such as credential
+helpers. An empty value resets previously configured helpers:
+
+```yaml
+git_user_config:
+  - { enabled: true, state: 'present', section: 'credential "https://gitlab.com"',
+      parameter: 'helper', values: ['', '!/usr/bin/glab auth git-credential'] }
 ```
 
 ### Repository Synchronization

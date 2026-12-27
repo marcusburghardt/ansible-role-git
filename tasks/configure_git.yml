@@ -4,7 +4,8 @@
     path: "{{ user_git_file }}"
     section: "{{ item.section }}"
     option: "{{ item.parameter }}"
-    value: "{{ item.value }}"
+    value: "{{ item['value'] if 'value' in item else omit }}"
+    values: "{{ item['values'] if 'values' in item else omit }}"
     mode: '0640'
   loop: "{{ git_user_config }}"
   when:

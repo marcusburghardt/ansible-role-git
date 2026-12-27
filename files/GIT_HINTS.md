@@ -87,13 +87,27 @@ that supplied it has already closed.
 
 ## GitLab
 
-Using `glab` provides the same authentication experience as `gh` for GitHub.
-Authenticate the session using your GitLab credentials and the session is cached while working.
+Use `glab` to authenticate without manually managing a separate token file:
 
-```$ glab auth login```
+```bash
+glab auth login --hostname gitlab.com --web
+glab auth status --hostname gitlab.com
+```
 
-Alternatively, you can use HTTPS + TOKENS with proper permissions and a reasonable expiration date.
-In this case, it is possible to use a local credential file as documented [here](https://git-scm.com/docs/git-credential-store#_storage_format).
+`glab` stores the credential in the system keyring when one is available. The
+role can configure `glab auth git-credential` as the Git credential helper for
+gitlab.com:
+
+```yaml
+git_user_config:
+  - { enabled: true, state: 'present', section: 'credential "https://gitlab.com"',
+      parameter: 'helper', values: ['', '!/usr/bin/glab auth git-credential'] }
+```
+
+If secure storage is unavailable, `glab` may store credentials in a plaintext
+configuration file. In that case, use HTTPS with a token that has only the
+required permissions and a reasonable expiration date, or use SSH for Git
+operations.
 
 # Basic Stuff
 
