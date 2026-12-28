@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.0](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.2...v3.1.0) (2026-12-28)
+
+
+### Features
+
+* **configure_git:** support multi-value git config entries ([9a52d06](https://github.com/marcusburghardt/ansible-role-git/commit/9a52d065e00b0e87649ad425ecfffd37143caa79))
+* **hooks:** support auto Assisted-by policy ([334b5ad](https://github.com/marcusburghardt/ansible-role-git/commit/334b5add96e2e8e26fcc653d6fd3aab4f225988f))
+
 ## [3.0.2](https://github.com/marcusburghardt/ansible-role-git/compare/v3.0.1...v3.0.2) (2026-12-27)
 
 
