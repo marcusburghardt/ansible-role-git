@@ -247,8 +247,13 @@ fetched, it updates the branch via rebase.
 subject/body length and required trailers:
 
 ```bash
-commit_lint.py --file .git/COMMIT_EDITMSG [--require-assisted-by]
+commit_lint.py --file .git/COMMIT_EDITMSG [--require-assisted-by | --require-assisted-by-when-ai]
 ```
+
+`--require-assisted-by-when-ai` requires the `Assisted-by` trailer only when the
+Git environment contains an AI-agent marker such as `AI_AGENT`, `OPENCODE`,
+`OPENCODE_SESSION_ID`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `CURSOR_AGENT`, or
+`CURSOR_TRACE_ID`. Detection is best-effort and is not a security boundary.
 
 ### Git Commit Hooks
 
@@ -263,7 +268,7 @@ working.
 | `git_hooks_install_template` | `true` | Set `init.templateDir` for new repositories |
 | `git_hooks_install_existing` | `false` | Install into enabled `git_repos` and `git_hooks_extra_repos` |
 | `git_hooks_require_signed_off_by` | `true` | Require the `Signed-off-by` trailer |
-| `git_hooks_require_assisted_by` | `false` | Require the `Assisted-by` trailer |
+| `git_hooks_require_assisted_by` | `auto` | Require `Assisted-by`: `auto` (AI agents only), `true`, or `false` |
 | `git_hooks_on_conflict` | `skip` | Leave an existing hook or template setting unchanged (`skip` or `fail`) |
 | `git_hooks_dir` | `~/.config/git` | Base directory for the template |
 | `git_hooks_template_dir` | `{{ git_hooks_dir }}/template` | Git template directory |

@@ -4,8 +4,10 @@
 
 import argparse
 import json
+import os
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 CONVENTIONAL_TYPES = (
@@ -21,6 +23,15 @@ CONVENTIONAL_TYPES = (
     "style",
     "test",
 )
+AI_AGENT_ENV_VARS = (
+    "AI_AGENT",
+    "CLAUDECODE",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CURSOR_AGENT",
+    "CURSOR_TRACE_ID",
+    "OPENCODE",
+    "OPENCODE_SESSION_ID",
+)
 SUBJECT_PATTERN = re.compile(
     rf"^(?P<type>{'|'.join(CONVENTIONAL_TYPES)})"
     r"(?:\((?P<scope>[^()\r\n]+)\))?"
@@ -32,6 +43,15 @@ SIGNED_OFF_PATTERN = re.compile(
 )
 ASSISTED_PATTERN = re.compile(r"^Assisted-by: .+ \([^()\r\n]+\)$", re.MULTILINE)
 EXEMPT_MESSAGE_PATTERN = re.compile(r"^(?:Merge |Revert \"|fixup! |squash! |amend! )")
+
+
+def detect_ai_agent(environ: Mapping[str, str] | None = None) -> str | None:
+    """Return the first AI-agent environment marker present, if any."""
+    environment = os.environ if environ is None else environ
+    for name in AI_AGENT_ENV_VARS:
+        if environment.get(name):
+            return name
+    return None
 
 
 def validate_subject(subject: str, max_subject: int = 72) -> re.Match[str]:
@@ -117,13 +137,21 @@ def main() -> None:
         action=argparse.BooleanOptionalAction,
         default=False,
     )
+    parser.add_argument(
+        "--require-assisted-by-when-ai",
+        action="store_true",
+        help="Require Assisted-by when an AI-agent environment marker is present.",
+    )
     arguments = parser.parse_args()
+    require_assisted_by = arguments.require_assisted_by
+    if arguments.require_assisted_by_when_ai:
+        require_assisted_by = detect_ai_agent() is not None
     result = validate_commit_message(
         Path(arguments.file).read_text(encoding="utf-8"),
         max_subject=arguments.max_subject,
         max_body=arguments.max_body,
         require_signed_off_by=arguments.require_signed_off_by,
-        require_assisted_by=arguments.require_assisted_by,
+        require_assisted_by=require_assisted_by,
     )
     print(json.dumps(result, indent=2))
 

@@ -3,6 +3,7 @@
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -86,6 +87,92 @@ class CommitLintTests(unittest.TestCase):
                 "Assisted-by: OpenCode\n",
                 require_assisted_by=True,
             )
+
+    def test_detect_ai_agent(self) -> None:
+        self.assertIsNone(commit_lint.detect_ai_agent({}))
+        self.assertIsNone(commit_lint.detect_ai_agent({"UNRELATED": "1"}))
+        self.assertEqual(
+            commit_lint.detect_ai_agent({"AI_AGENT": "opencode"}), "AI_AGENT"
+        )
+        self.assertEqual(
+            commit_lint.detect_ai_agent({"OPENCODE_SESSION_ID": "session"}),
+            "OPENCODE_SESSION_ID",
+        )
+
+    def test_cli_assisted_by_when_ai(self) -> None:
+        environment = {
+            key: value
+            for key, value in os.environ.items()
+            if key not in commit_lint.AI_AGENT_ENV_VARS
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            message = Path(directory) / "COMMIT_EDITMSG"
+            message.write_text(
+                "docs: explain the commit hook\n\n"
+                "Signed-off-by: Jane Doe <jane@example.com>\n",
+                encoding="utf-8",
+            )
+            arguments = [
+                sys.executable,
+                str(HELPER),
+                "--file",
+                str(message),
+                "--require-assisted-by-when-ai",
+            ]
+            human = subprocess.run(
+                arguments,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(human.returncode, 0, human.stderr)
+
+            agent_environment = dict(environment, AI_AGENT="opencode")
+            missing = subprocess.run(
+                arguments,
+                env=agent_environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("Assisted-by", missing.stderr)
+
+            message.write_text(
+                "docs: explain the commit hook\n\n"
+                "Signed-off-by: Jane Doe <jane@example.com>\n"
+                "Assisted-by: OpenCode (test-model)\n",
+                encoding="utf-8",
+            )
+            valid = subprocess.run(
+                arguments,
+                env=agent_environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+
+            message.write_text(
+                "docs: explain the commit hook\n\n"
+                "Signed-off-by: Jane Doe <jane@example.com>\n",
+                encoding="utf-8",
+            )
+            explicitly_optional = subprocess.run(
+                [
+                    sys.executable,
+                    str(HELPER),
+                    "--file",
+                    str(message),
+                    "--no-require-assisted-by",
+                ],
+                env=agent_environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(explicitly_optional.returncode, 0, explicitly_optional.stderr)
 
     def test_exempt_messages(self) -> None:
         for subject in (

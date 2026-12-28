@@ -9,7 +9,7 @@
     git_hooks_enabled: true
     git_hooks_install_template: true
     git_hooks_install_existing: true
-    git_hooks_require_assisted_by: true
+    git_hooks_require_assisted_by: auto
     git_hooks_on_conflict: skip
     git_hooks_dir: "{{ _git_test_home.path | default('/tmp') }}/.config/git"
     git_hooks_template_dir: "{{ git_hooks_dir }}/template"
@@ -188,13 +188,33 @@
       register: _git_test_valid
       changed_when: false
 
-    - name: Run the hook against the invalid message
+    - name: Run the hook against the invalid message without an AI marker
       ansible.builtin.command:
         argv:
           - "{{ _git_test_home.path }}/repos/clean/.git/hooks/commit-msg"
           - "{{ _git_test_home.path }}/invalid.txt"
         chdir: "{{ _git_test_home.path }}/repos/clean"
-      register: _git_test_invalid
+      environment:
+        AI_AGENT: ""
+        CLAUDECODE: ""
+        CLAUDE_CODE_ENTRYPOINT: ""
+        CURSOR_AGENT: ""
+        CURSOR_TRACE_ID: ""
+        OPENCODE: ""
+        OPENCODE_SESSION_ID: ""
+      register: _git_test_human_invalid
+      changed_when: false
+      failed_when: false
+
+    - name: Run the hook against the invalid message with an AI marker
+      ansible.builtin.command:
+        argv:
+          - "{{ _git_test_home.path }}/repos/clean/.git/hooks/commit-msg"
+          - "{{ _git_test_home.path }}/invalid.txt"
+        chdir: "{{ _git_test_home.path }}/repos/clean"
+      environment:
+        AI_AGENT: opencode
+      register: _git_test_ai_invalid
       changed_when: false
       failed_when: false
 
@@ -202,7 +222,9 @@
       ansible.builtin.assert:
         that:
           - _git_test_valid.rc == 0
-          - _git_test_invalid.rc != 0
+          - _git_test_human_invalid.rc == 0
+          - _git_test_ai_invalid.rc != 0
+          - "'Assisted-by' in _git_test_ai_invalid.stderr"
 
     - name: Remove Git hook test home
       ansible.builtin.file:

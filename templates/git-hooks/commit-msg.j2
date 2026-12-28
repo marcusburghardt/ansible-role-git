@@ -18,6 +18,7 @@ exec python3 "$helper" --file "$message_file" \
   --max-subject {{ git_hooks_max_subject_length }} \
   --max-body {{ git_hooks_max_body_length }}{% if git_hooks_require_signed_off_by %} \
   --require-signed-off-by{% else %} \
-  --no-require-signed-off-by{% endif %}{% if git_hooks_require_assisted_by %} \
+  --no-require-signed-off-by{% endif %}{% if git_hooks_require_assisted_by == 'auto' %} \
+  --require-assisted-by-when-ai{% elif git_hooks_require_assisted_by | bool %} \
   --require-assisted-by{% else %} \
   --no-require-assisted-by{% endif %}
